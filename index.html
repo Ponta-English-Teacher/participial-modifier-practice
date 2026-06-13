@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Participial Modifier Practice – MPG2026</title>
+<style>
+/* ═══════════════════════════════════════════════════════
+   TOKENS
+═══════════════════════════════════════════════════════ */
+:root {
+  --ink:        #1a1a2e;
+  --ink-light:  #4a4a6a;
+  --bg:         #f7f7fb;
+  --card:       #ffffff;
+  --accent:     #5b4fcf;
+  --accent-lt:  #ede9ff;
+  --accent-md:  #c4b5fd;
+  --green:      #10b981;
+  --green-lt:   #d1fae5;
+  --green-bd:   #6ee7b7;
+  --red:        #ef4444;
+  --red-lt:     #fee2e2;
+  --red-bd:     #fca5a5;
+  --warn:       #f59e0b;
+  --warn-lt:    #fef3c7;
+  --warn-bd:    #fcd34d;
+  --border:     #e2e2f0;
+  --radius:     14px;
+  --shadow:     0 2px 16px rgba(91,79,207,.08);
+  --font:       'Segoe UI', system-ui, sans-serif;
+}
+
+/* ═══════════════════════════════════════════════════════
+   RESET + BASE
+═══════════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-x: hidden;
+}
+
+/* ═══════════════════════════════════════════════════════
+   HEADER
+═══════════════════════════════════════════════════════ */
+header {
+  width: 100%;
+  background: var(--accent);
+  color: #fff;
+  padding: 16px 24px 12px;
+  text-align: center;
+}
+header h1 { font-size: clamp(.95rem,3vw,1.2rem); font-weight:700; letter-spacing:.01em; }
+header p  { font-size:.78rem; opacity:.8; margin-top:2px; }
+
+/* ═══════════════════════════════════════════════════════
+   PROGRESS
+═══════════════════════════════════════════════════════ */
+#prog-wrap  { width:100%; max-width:720px; padding:14px 20px 4px; }
+#prog-meta  { display:flex; justify-content:space-between; font-size:.74rem; color:var(--ink-light); margin-bottom:6px; }
+#prog-bg    { height:6px; background:var(--border); border-radius:99px; overflow:hidden; }
+#prog-fill  { height:100%; background:linear-gradient(90deg,var(--accent),#9b8bff); border-radius:99px; transition:width .35s ease; }
+
+/* ═══════════════════════════════════════════════════════
+   RULE CHIPS (always visible)
+═══════════════════════════════════════════════════════ */
+.rule-row {
+  width:100%; max-width:720px;
+  display:flex; gap:8px; padding:0 20px 6px;
+}
+.rule-chip {
+  flex:1; border-radius:10px; padding:8px 12px;
+  font-size:.76rem; line-height:1.4; border:1px solid; text-align:center;
+}
+.chip-before { background:var(--accent-lt); border-color:var(--accent-md); color:#4c1d95; }
+.chip-after  { background:var(--green-lt);  border-color:var(--green-bd);  color:#065f46; }
+.rule-chip strong { display:block; font-size:.82rem; margin-bottom:2px; }
+
+/* ═══════════════════════════════════════════════════════
+   CARD AREA
+═══════════════════════════════════════════════════════ */
+#card-area    { width:100%; max-width:720px; padding:6px 20px 130px; }
+#final-screen { display:none; width:100%; max-width:720px; padding:6px 20px 130px; }
+
+.card {
+  background:var(--card); border-radius:var(--radius);
+  box-shadow:var(--shadow); padding:24px 24px 20px;
+  border:1px solid var(--border); transition:box-shadow .3s;
+}
+
+/* celebration ring */
+.card.celebrate { animation:sparkRing .45s ease forwards; }
+@keyframes sparkRing {
+  0%   { box-shadow:0 0 0 0   rgba(16,185,129,.5),var(--shadow); }
+  60%  { box-shadow:0 0 0 10px rgba(16,185,129,0), var(--shadow); }
+  100% { box-shadow:0 0 0 3px  #10b981,            var(--shadow); }
+}
+
+/* Q-type pill */
+.q-pill {
+  display:inline-flex; align-items:center;
+  background:var(--accent-lt); color:var(--accent);
+  border-radius:99px; font-size:.7rem; font-weight:700;
+  padding:3px 12px; letter-spacing:.04em; text-transform:uppercase; margin-bottom:12px;
+}
+
+/* section label */
+.q-meta { font-size:.8rem; color:var(--ink-light); margin-bottom:12px; }
+
+/* ═══════════════════════════════════════════════════════
+   DROP ZONE + POOL
+═══════════════════════════════════════════════════════ */
+.zone-label {
+  font-size:.68rem; font-weight:700; text-transform:uppercase;
+  letter-spacing:.06em; color:var(--ink-light); margin-bottom:5px;
+}
+
+.drop-zone {
+  min-height:54px;
+  border:2px dashed var(--border);
+  border-radius:10px;
+  background:var(--bg);
+  padding:8px 10px;
+  display:flex; flex-wrap:wrap; gap:7px; align-items:center;
+  margin-bottom:12px;
+  transition:border-color .2s, background .2s;
+  position:relative;
+}
+.drop-zone.drag-over  { border-color:var(--accent); background:var(--accent-lt); }
+.drop-zone.dz-correct { border-color:var(--green); background:var(--green-lt); }
+.drop-zone.dz-wrong   { border-color:var(--red);   background:var(--red-lt);   }
+.drop-zone.dz-shake   { animation:shake .35s ease; }
+@keyframes shake {
+  0%,100%{ transform:translateX(0); }
+  20%    { transform:translateX(-6px); }
+  40%    { transform:translateX(6px); }
+  60%    { transform:translateX(-4px); }
+  80%    { transform:translateX(4px); }
+}
+
+.pool {
+  display:flex; flex-wrap:wrap; gap:7px;
+  min-height:42px; padding:4px 0;
+}
+
+/* ═══════════════════════════════════════════════════════
+   CHUNKS
+═══════════════════════════════════════════════════════ */
+.chunk {
+  display:inline-flex; align-items:center;
+  background:#fff; border:1.5px solid var(--border);
+  border-radius:8px; padding:8px 14px;
+  font-size:.95rem; font-weight:500;
+  cursor:grab; user-select:none; color:var(--ink);
+  box-shadow:0 1px 4px rgba(0,0,0,.06);
+  transition:transform .12s, box-shadow .12s, border-color .15s, opacity .15s;
+  touch-action:none;
+}
+.chunk:hover { border-color:var(--accent); box-shadow:0 2px 8px rgba(91,79,207,.12); }
+.chunk.dragging  { opacity:.4; transform:scale(.95); }
+.chunk.in-zone   { border-color:var(--accent); background:#fff; }
+.chunk.locked    { cursor:default; pointer-events:none; }
+.chunk.ck-right  { background:var(--green-lt); border-color:var(--green);  color:#065f46; }
+.chunk.ck-wrong  { background:var(--red-lt);   border-color:var(--red);    color:#7f1d1d; }
+.chunk.ck-pool   { opacity:.55; }
+
+/* cursor during drag */
+.chunk:active { cursor:grabbing; }
+
+/* drop caret */
+.drop-caret {
+  width:3px; height:38px; background:var(--accent); border-radius:2px;
+  pointer-events:none; flex-shrink:0; transition:opacity .1s;
+}
+
+/* ═══════════════════════════════════════════════════════
+   FEEDBACK BANNER
+═══════════════════════════════════════════════════════ */
+.fb-banner {
+  display:flex; align-items:flex-start; gap:12px;
+  border-radius:12px; padding:13px 16px; margin-top:12px;
+  animation:popIn .28s cubic-bezier(.34,1.56,.64,1) both;
+}
+@keyframes popIn {
+  from { opacity:0; transform:scale(.88) translateY(6px); }
+  to   { opacity:1; transform:scale(1)   translateY(0); }
+}
+.fb-banner.fb-green { background:var(--green-lt); border:1px solid var(--green-bd); color:#065f46; }
+.fb-banner.fb-red   { background:var(--red-lt);   border:1px solid var(--red-bd);   color:#7f1d1d; }
+.fb-emoji { font-size:1.8rem; flex-shrink:0; line-height:1; animation:spinBounce .45s ease both; }
+@keyframes spinBounce {
+  0%   { transform:rotate(-15deg) scale(.6); opacity:0; }
+  60%  { transform:rotate(8deg) scale(1.15); opacity:1; }
+  100% { transform:rotate(0)   scale(1);    opacity:1; }
+}
+.fb-body  { display:flex; flex-direction:column; gap:4px; }
+.fb-title { font-size:1rem; font-weight:800; }
+.fb-sub   { font-size:.86rem; line-height:1.5; }
+.fb-ans   { font-size:.88rem; font-weight:600; margin-top:4px; background:rgba(255,255,255,.6); border-radius:6px; padding:6px 10px; }
+
+
+/* ═══════════════════════════════════════════════════════
+   BOTTOM NAV BAR
+═══════════════════════════════════════════════════════ */
+.nav-bar {
+  position:fixed; bottom:0; left:0; right:0;
+  background:#fff; border-top:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between;
+  padding:12px 20px; gap:10px; z-index:200;
+}
+.btn {
+  padding:11px 24px; border-radius:10px; font-size:.92rem;
+  font-weight:700; cursor:pointer; border:none;
+  font-family:inherit; transition:opacity .15s, transform .1s;
+}
+.btn:active { transform:scale(.97); }
+.btn-back  { background:var(--bg); border:1.5px solid var(--border); color:var(--ink-light); min-width:72px; }
+.btn-back:hover  { background:var(--border); }
+.btn-check { background:var(--accent); color:#fff; flex:1; max-width:180px; }
+.btn-check:hover { opacity:.88; }
+.btn-next  { background:var(--green); color:#fff; min-width:88px; }
+.btn-next:hover  { opacity:.88; }
+
+/* ═══════════════════════════════════════════════════════
+   CONFETTI CANVAS
+═══════════════════════════════════════════════════════ */
+#cc { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:9999; }
+
+/* ═══════════════════════════════════════════════════════
+   FINAL SCREEN
+═══════════════════════════════════════════════════════ */
+.final-card { background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow); padding:36px 28px; border:1px solid var(--border); text-align:center; }
+.final-title { font-size:1.5rem; font-weight:800; color:var(--accent); margin-bottom:6px; }
+.final-sub   { font-size:1rem; color:var(--ink-light); margin-bottom:24px; }
+.score-ring  {
+  width:100px; height:100px; border-radius:50%; margin:0 auto 24px;
+  background:conic-gradient(var(--accent) calc(var(--pct)*1%),var(--border) 0);
+  display:flex; align-items:center; justify-content:center;
+  font-size:1.3rem; font-weight:800; color:var(--accent);
+  box-shadow:0 0 0 6px #fff, 0 0 0 8px var(--accent-lt);
+  position:relative;
+}
+.score-ring::before { content:''; position:absolute; inset:8px; border-radius:50%; background:#fff; }
+.score-ring span { position:relative; z-index:1; }
+.rule-summary { display:flex; gap:12px; margin-bottom:24px; }
+.rs { flex:1; border-radius:12px; padding:16px 14px; text-align:left; border:1px solid; font-size:.83rem; line-height:1.6; }
+.rs.rs-before { background:var(--accent-lt); border-color:var(--accent-md); color:#4c1d95; }
+.rs.rs-after  { background:var(--green-lt);  border-color:var(--green-bd);  color:#065f46; }
+.rs strong { display:block; font-size:.95rem; font-weight:800; margin-bottom:6px; }
+.redo-grid { display:flex; flex-direction:column; gap:10px; }
+.btn-redo { width:100%; padding:14px 20px; border-radius:10px; font-size:.92rem; font-weight:700; cursor:pointer; border:none; font-family:inherit; transition:opacity .15s,transform .1s; }
+.btn-redo:active { transform:scale(.98); }
+.btn-redo.rp  { background:var(--accent); color:#fff; }
+.btn-redo.rp:hover  { opacity:.88; }
+.btn-redo.rnd { background:#f0fdf4; border:1.5px solid var(--green-bd); color:#065f46; }
+.btn-redo.rnd:hover { background:var(--green-lt); }
+.redo-lbl { font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-light); margin:18px 0 8px; }
+
+/* ═══════════════════════════════════════════════════════
+   REPLAY STRIP (shown on card after checking)
+═══════════════════════════════════════════════════════ */
+.replay-strip {
+  display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;
+  padding-top:14px; border-top:1px solid var(--border);
+}
+.btn-replay {
+  flex:1; min-width:140px; padding:10px 14px; border-radius:9px;
+  font-size:.82rem; font-weight:700; cursor:pointer;
+  font-family:inherit; transition:opacity .15s, transform .1s;
+  white-space:nowrap; border:none;
+}
+.btn-replay:active { transform:scale(.97); }
+.btn-replay-retry { background:var(--accent-lt); color:var(--accent); border:1.5px solid var(--accent-md); }
+.btn-replay-retry:hover { background:#ddd5ff; }
+.btn-replay-redo  { background:var(--bg); color:var(--ink-light); border:1.5px solid var(--border); }
+.btn-replay-redo:hover  { background:var(--border); }
+.btn-replay-rand  { background:#f0fdf4; color:#065f46; border:1.5px solid var(--green-bd); }
+.btn-replay-rand:hover  { background:var(--green-lt); }
+
+@media(max-width:480px){
+  .card { padding:18px 14px 16px; }
+  .chunk { font-size:.86rem; padding:7px 11px; }
+  .btn { padding:10px 14px; font-size:.84rem; }
+  .rule-summary { flex-direction:column; }
+  .btn-replay { font-size:.78rem; padding:9px 10px; min-width:100px; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="cc"></canvas>
+
+<header>
+  <h1>Participial Modifier Practice</h1>
+  <p>Build the sentence · MPG2026</p>
+</header>
+
+<div id="prog-wrap">
+  <div id="prog-meta">
+    <span id="prog-label"></span>
+    <span id="prog-count"></span>
+  </div>
+  <div id="prog-bg"><div id="prog-fill" style="width:0%"></div></div>
+</div>
+
+<div class="rule-row">
+  <div class="rule-chip chip-before"><strong>One word → BEFORE noun</strong>the <u>retired</u> professor</div>
+  <div class="rule-chip chip-after"><strong>Phrase → AFTER noun</strong>the professor <u>teaching at Oxford</u></div>
+</div>
+
+<div id="card-area"></div>
+<div id="final-screen"></div>
+
+<div class="nav-bar">
+  <button class="btn btn-back"  id="btn-back">← Back</button>
+  <button class="btn btn-check" id="btn-check">Check</button>
+  <button class="btn btn-next"  id="btn-next" style="display:none">Next →</button>
+</div>
+
+<script>
+'use strict';
+/* ═══════════════════════════════════════════════════════
+   CONFETTI ENGINE
+═══════════════════════════════════════════════════════ */
+const ccv  = document.getElementById('cc');
+const cctx = ccv.getContext('2d');
+let cparts = [], craf = null;
+const CCOLS = ['#5b4fcf','#10b981','#f59e0b','#ef4444','#3b82f6','#ec4899','#a855f7'];
+function resizeCC(){ ccv.width=innerWidth; ccv.height=innerHeight; }
+resizeCC(); addEventListener('resize', resizeCC);
+
+function launchConfetti(n){
+  for(let i=0;i<n;i++) cparts.push({
+    x:Math.random()*ccv.width, y:-10,
+    w:6+Math.random()*6, h:4+Math.random()*4,
+    color:CCOLS[Math.floor(Math.random()*CCOLS.length)],
+    rot:Math.random()*Math.PI*2,
+    vx:(Math.random()-.5)*3.5, vy:2+Math.random()*4,
+    vr:(Math.random()-.5)*.2, gr:.07+Math.random()*.05,
+    life:1, decay:.007+Math.random()*.006
+  });
+  if(!craf) cStep();
+}
+function cStep(){
+  cctx.clearRect(0,0,ccv.width,ccv.height);
+  cparts=cparts.filter(p=>p.life>0);
+  for(const p of cparts){
+    p.x+=p.vx; p.y+=p.vy; p.vy+=p.gr; p.rot+=p.vr; p.life-=p.decay;
+    cctx.save(); cctx.globalAlpha=Math.max(0,p.life);
+    cctx.translate(p.x,p.y); cctx.rotate(p.rot);
+    cctx.fillStyle=p.color; cctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+    cctx.restore();
+  }
+  craf = cparts.length ? requestAnimationFrame(cStep) : (cctx.clearRect(0,0,ccv.width,ccv.height),null);
+}
+
+/* ═══════════════════════════════════════════════════════
+   QUESTION DATA
+═══════════════════════════════════════════════════════ */
+const QS_BASE = [
+  { type:'before', chunks:['The','retired','professor','moved','to another university'],
+    answer:'The retired professor moved to another university.' },
+  { type:'before', chunks:['The','growing','company','hired','fifty new employees'],
+    answer:'The growing company hired fifty new employees.' },
+  { type:'before', chunks:['The','missing','document','caused','confusion'],
+    answer:'The missing document caused confusion.' },
+  { type:'before', chunks:['The','published','article','attracted','international attention'],
+    answer:'The published article attracted international attention.' },
+  { type:'before', chunks:['The','approaching','storm','worried','local residents'],
+    answer:'The approaching storm worried local residents.' },
+  { type:'after',  chunks:['The','professor','teaching','at Oxford University','moved','to another university'],
+    answer:'The professor teaching at Oxford University moved to another university.' },
+  { type:'after',  chunks:['The','company','expanding','into Southeast Asia','hired','fifty new employees'],
+    answer:'The company expanding into Southeast Asia hired fifty new employees.' },
+  { type:'after',  chunks:['The','document','missing','since last Tuesday','caused','confusion'],
+    answer:'The document missing since last Tuesday caused confusion.' },
+  { type:'after',  chunks:['The','article','written','by three researchers','attracted','international attention'],
+    answer:'The article written by three researchers attracted international attention.' },
+  { type:'after',  chunks:['The','storm','approaching','the northern coast','worried','local residents'],
+    answer:'The storm approaching the northern coast worried local residents.' },
+  { type:'before', chunks:['The','injured','athlete','returned','to competition'],
+    answer:'The injured athlete returned to competition.' },
+  { type:'after',  chunks:['The','athlete','recovering','from a serious injury','returned','to competition'],
+    answer:'The athlete recovering from a serious injury returned to competition.' },
+  { type:'before', chunks:['The','abandoned','building','attracted','photographers'],
+    answer:'The abandoned building attracted photographers.' },
+  { type:'after',  chunks:['The','building','occupied','by local artists','attracted','photographers'],
+    answer:'The building occupied by local artists attracted photographers.' },
+  { type:'before', chunks:['The','excited','students','filled','the classroom'],
+    answer:'The excited students filled the classroom.' },
+  { type:'after',  chunks:['The','students','preparing','for the presentation','filled','the classroom'],
+    answer:'The students preparing for the presentation filled the classroom.' },
+  { type:'before', chunks:['The','damaged','bridge','blocked','traffic'],
+    answer:'The damaged bridge blocked traffic.' },
+  { type:'after',  chunks:['The','bridge','damaged','by the flood','blocked','traffic'],
+    answer:'The bridge damaged by the flood blocked traffic.' },
+  { type:'before', chunks:['The','smiling','child','waved','to the crowd'],
+    answer:'The smiling child waved to the crowd.' },
+  { type:'after',  chunks:['The','child','waiting','for the parade','waved','to the crowd'],
+    answer:'The child waiting for the parade waved to the crowd.' },
+];
+
+const PRAISE = ['Excellent!','Great job!','Well done!','Perfect!','Nice work!'];
+const EMOJIS = ['🎉','⭐','✨','🏆','🌟'];
+
+/* ═══════════════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════════════ */
+let QS;          // active question array
+let zoneArr;     // zoneArr[qi] = array of chunk-indices in the drop zone
+let poolArr;     // poolArr[qi] = array of chunk-indices in the pool
+let checkedArr;  // checkedArr[qi] = bool
+let correctArr;  // correctArr[qi] = bool | null
+let score = 0;
+let current = 0;
+
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a; }
+function norm(s){ return s.trim().replace(/\s+/g,' ').replace(/\.$/,'').toLowerCase(); }
+
+function initGame(randomise){
+  QS         = randomise ? shuffle([...QS_BASE]) : [...QS_BASE];
+  zoneArr    = QS.map(()=>[]);
+  poolArr    = QS.map((q,i)=>shuffle(q.chunks.map((_,j)=>j)));
+  checkedArr = new Array(QS.length).fill(false);
+  correctArr = new Array(QS.length).fill(null);
+  score      = 0;
+  current    = 0;
+}
+
+/* ═══════════════════════════════════════════════════════
+   DOM REFS
+═══════════════════════════════════════════════════════ */
+const cardArea    = document.getElementById('card-area');
+const finalScreen = document.getElementById('final-screen');
+const btnBack     = document.getElementById('btn-back');
+const btnCheck    = document.getElementById('btn-check');
+const btnNext     = document.getElementById('btn-next');
+const progLabel   = document.getElementById('prog-label');
+const progCount   = document.getElementById('prog-count');
+const progFill    = document.getElementById('prog-fill');
+
+/* ═══════════════════════════════════════════════════════
+   PROGRESS BAR
+═══════════════════════════════════════════════════════ */
+function updateProgress(){
+  const q = QS[current];
+  progLabel.textContent = q.type==='before' ? '⬅ One-word modifier' : 'Phrase modifier ➡';
+  progCount.textContent = `${current+1} / ${QS.length}`;
+  progFill.style.width  = (current/QS.length*100)+'%';
+}
+
+/* ═══════════════════════════════════════════════════════
+   RENDER
+═══════════════════════════════════════════════════════ */
+function render(){
+  if(current>=QS.length){ showFinal(); return; }
+
+  cardArea.style.display    = '';
+  finalScreen.style.display = 'none';
+  updateProgress();
+
+  const q   = QS[current];
+  const was = checkedArr[current];
+  const ok  = correctArr[current];
+
+  // Nav buttons
+  btnBack.style.display  = current===0 ? 'none' : 'inline-block';
+  btnCheck.style.display = was ? 'none' : 'inline-block';
+  btnNext.style.display  = was ? 'inline-block' : 'none';
+
+  // Build card
+  cardArea.innerHTML = '';
+  const card = document.createElement('div');
+  card.className = 'card' + (was && ok ? ' celebrate' : '');
+
+  // Pill
+  const pill = document.createElement('div');
+  pill.className = 'q-pill';
+  pill.textContent = `Q${current+1} · ${q.type==='before'?'One-word modifier':'Participial phrase'}`;
+  card.appendChild(pill);
+
+  // Meta
+  const meta = document.createElement('div');
+  meta.className = 'q-meta';
+  meta.textContent = 'Arrange the chunks to build the sentence.';
+  card.appendChild(meta);
+
+  // Drop zone
+  const dzLbl = document.createElement('div');
+  dzLbl.className = 'zone-label'; dzLbl.textContent = 'Your sentence';
+  card.appendChild(dzLbl);
+
+  const dz = document.createElement('div');
+  dz.id = 'dz';
+  dz.className = 'drop-zone' + (was ? (ok?' dz-correct':' dz-wrong') : '');
+  card.appendChild(dz);
+
+  // Pool
+  const poolLbl = document.createElement('div');
+  poolLbl.className = 'zone-label'; poolLbl.style.marginBottom='5px';
+  poolLbl.textContent = 'Word bank';
+  card.appendChild(poolLbl);
+
+  const pool = document.createElement('div');
+  pool.id = 'pool';
+  pool.className = 'pool';
+  card.appendChild(pool);
+
+  // Populate
+  zoneArr[current].forEach(id => dz.appendChild(mkChunk(id,'zone',was,ok)));
+  poolArr[current].forEach(id => pool.appendChild(mkChunk(id,'pool',was,ok)));
+
+  // Wire interactions if not checked
+  if(!was){
+    initMouseDnd(dz, pool);
+    initTouchDnd(dz, pool);
+  }
+
+  // Feedback banner
+  if(was){
+    if(ok){
+      const ei = current % EMOJIS.length;
+      card.appendChild(mkBanner(
+        'fb-green', EMOJIS[ei], PRAISE[ei % PRAISE.length],
+        q.type==='before' ? 'One-word participle → before the noun ✓' : 'Participial phrase → after the noun ✓',
+        null
+      ));
+    } else {
+      card.appendChild(mkBanner(
+        'fb-red', '💪', 'Not quite this time',
+        'The correct sentence is:',
+        q.answer
+      ));
+    }
+    // Always show all three replay options after checking
+    card.appendChild(mkReplayStrip());
+  }
+
+  cardArea.appendChild(card);
+}
+
+/* ─── chunk factory ─── */
+function mkChunk(id, loc, locked, correct){
+  const el = document.createElement('div');
+  el.className = 'chunk';
+  if(loc==='zone') el.classList.add('in-zone');
+  if(locked){
+    el.classList.add('locked');
+    if(loc==='zone') el.classList.add(correct?'ck-right':'ck-wrong');
+    else el.classList.add('ck-pool');
+  }
+  el.dataset.id = id;
+  el.textContent = QS[current].chunks[id];
+  if(!locked) el.draggable = true;
+  return el;
+}
+
+/* ─── banner factory ─── */
+function mkBanner(cls, emoji, title, sub, answer){
+  const d = document.createElement('div');
+  d.className = `fb-banner ${cls}`;
+  d.innerHTML = `
+    <div class="fb-emoji">${emoji}</div>
+    <div class="fb-body">
+      <div class="fb-title">${title}</div>
+      ${sub ? `<div class="fb-sub">${sub}</div>` : ''}
+      ${answer ? `<div class="fb-ans">${answer}</div>` : ''}
+    </div>`;
+  return d;
+}
+
+/* ─── replay strip factory ─── */
+function mkReplayStrip(){
+  const strip = document.createElement('div');
+  strip.className = 'replay-strip';
+
+  const r1 = document.createElement('button');
+  r1.className = 'btn-replay btn-replay-retry';
+  r1.innerHTML = '↺ Retry This Question';
+  r1.addEventListener('click', retryQuestion);
+
+  const r2 = document.createElement('button');
+  r2.className = 'btn-replay btn-replay-redo';
+  r2.innerHTML = '↺ Redo Entire Activity';
+  r2.addEventListener('click', ()=>{ initGame(false); render(); });
+
+  const r3 = document.createElement('button');
+  r3.className = 'btn-replay btn-replay-rand';
+  r3.innerHTML = '🔀 Random Order';
+  r3.addEventListener('click', ()=>{ initGame(true); render(); });
+
+  strip.appendChild(r1);
+  strip.appendChild(r2);
+  strip.appendChild(r3);
+  return strip;
+}
+
+/* ═══════════════════════════════════════════════════════
+   MOUSE DRAG & DROP
+═══════════════════════════════════════════════════════ */
+let dragId = null, dragFrom = null;
+
+function initMouseDnd(dz, pool){
+  [dz, pool].forEach(container=>{
+    container.addEventListener('dragstart', e=>{
+      const ch = e.target.closest('.chunk');
+      if(!ch) return;
+      dragId   = parseInt(ch.dataset.id);
+      dragFrom = container===dz ? 'zone' : 'pool';
+      ch.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+    });
+    container.addEventListener('dragend', e=>{
+      e.target.closest('.chunk')?.classList.remove('dragging');
+      dz.classList.remove('drag-over');
+      pool.classList.remove('drag-over');
+      clearCaret(dz);
+    });
+  });
+
+  dz.addEventListener('dragover', e=>{
+    e.preventDefault(); e.dataTransfer.dropEffect='move';
+    dz.classList.add('drag-over');
+    placeCaret(dz, e.clientX);
+  });
+  dz.addEventListener('dragleave', e=>{
+    if(!dz.contains(e.relatedTarget)){ dz.classList.remove('drag-over'); clearCaret(dz); }
+  });
+  dz.addEventListener('drop', e=>{
+    e.preventDefault(); dz.classList.remove('drag-over'); clearCaret(dz);
+    if(dragId===null) return;
+    const idx = insertIndex(dz, e.clientX);
+    moveChunk(dragId, dragFrom, 'zone', idx);
+    dragId=dragFrom=null;
+  });
+
+  pool.addEventListener('dragover', e=>{ e.preventDefault(); pool.classList.add('drag-over'); });
+  pool.addEventListener('dragleave', e=>{ if(!pool.contains(e.relatedTarget)) pool.classList.remove('drag-over'); });
+  pool.addEventListener('drop', e=>{
+    e.preventDefault(); pool.classList.remove('drag-over');
+    if(dragId===null||dragFrom!=='zone') return;
+    moveChunk(dragId,'zone','pool',null);
+    dragId=dragFrom=null;
+  });
+
+  // click-to-toggle
+  dz.addEventListener('click', e=>{
+    const ch = e.target.closest('.chunk');
+    if(ch) moveChunk(parseInt(ch.dataset.id),'zone','pool',null);
+  });
+  pool.addEventListener('click', e=>{
+    const ch = e.target.closest('.chunk');
+    if(ch) moveChunk(parseInt(ch.dataset.id),'pool','zone',null);
+  });
+}
+
+function insertIndex(dz, cx){
+  const chs = [...dz.querySelectorAll('.chunk')];
+  for(let i=0;i<chs.length;i++){
+    const r=chs[i].getBoundingClientRect();
+    if(cx < r.left+r.width/2) return i;
+  }
+  return chs.length;
+}
+
+function placeCaret(dz, cx){
+  clearCaret(dz);
+  const idx = insertIndex(dz, cx);
+  const chs = [...dz.querySelectorAll('.chunk')];
+  const car = document.createElement('div'); car.className='drop-caret';
+  if(idx>=chs.length) dz.appendChild(car);
+  else dz.insertBefore(car, chs[idx]);
+}
+function clearCaret(dz){ dz.querySelectorAll('.drop-caret').forEach(c=>c.remove()); }
+
+/* ═══════════════════════════════════════════════════════
+   TOUCH DRAG & DROP
+═══════════════════════════════════════════════════════ */
+function initTouchDnd(dz, pool){
+  let tId=null, tFrom=null, tClone=null;
+
+  function onStart(container){
+    return e=>{
+      const ch=e.target.closest('.chunk');
+      if(!ch) return;
+      e.preventDefault();
+      tId=parseInt(ch.dataset.id);
+      tFrom=container===dz?'zone':'pool';
+      tClone=ch.cloneNode(true);
+      const r=ch.getBoundingClientRect();
+      Object.assign(tClone.style,{
+        position:'fixed',zIndex:'10000',opacity:'.85',
+        pointerEvents:'none',touchAction:'none',
+        transform:'scale(1.08)',transition:'none',
+        left:r.left+'px',top:r.top+'px',width:r.width+'px'
+      });
+      document.body.appendChild(tClone);
+      ch.classList.add('dragging');
+    };
+  }
+
+  function onMove(e){
+    if(!tClone) return;
+    e.preventDefault();
+    const t=e.touches[0];
+    tClone.style.left=(t.clientX-tClone.offsetWidth/2)+'px';
+    tClone.style.top =(t.clientY-tClone.offsetHeight/2)+'px';
+  }
+
+  function onEnd(e){
+    if(tId===null) return;
+    e.preventDefault();
+    if(tClone){tClone.remove();tClone=null;}
+    document.querySelectorAll('.chunk.dragging').forEach(c=>c.classList.remove('dragging'));
+    const t=e.changedTouches[0];
+    const inDz   = ptInEl(t.clientX,t.clientY,dz);
+    const inPool = ptInEl(t.clientX,t.clientY,pool);
+    if(inDz){
+      moveChunk(tId,tFrom,'zone',insertIndexTouch(dz,t.clientX));
+    } else if(inPool && tFrom==='zone'){
+      moveChunk(tId,'zone','pool',null);
+    }
+    tId=tFrom=null;
+  }
+
+  [dz,pool].forEach(c=>c.addEventListener('touchstart',onStart(c),{passive:false}));
+  document.addEventListener('touchmove', onMove,{passive:false});
+  document.addEventListener('touchend',  onEnd, {passive:false});
+}
+
+function ptInEl(cx,cy,el){
+  const r=el.getBoundingClientRect();
+  return cx>=r.left&&cx<=r.right&&cy>=r.top&&cy<=r.bottom;
+}
+function insertIndexTouch(dz,cx){
+  const chs=[...dz.querySelectorAll('.chunk')];
+  for(let i=0;i<chs.length;i++){const r=chs[i].getBoundingClientRect();if(cx<r.left+r.width/2)return i;}
+  return chs.length;
+}
+
+/* ═══════════════════════════════════════════════════════
+   MOVE CHUNK (state mutation + re-render)
+═══════════════════════════════════════════════════════ */
+function moveChunk(id, from, to, idx){
+  const qi=current;
+  if(from==='zone') zoneArr[qi]=zoneArr[qi].filter(x=>x!==id);
+  else              poolArr[qi]=poolArr[qi].filter(x=>x!==id);
+  if(to==='zone'){
+    if(idx===null||idx>=zoneArr[qi].length) zoneArr[qi].push(id);
+    else zoneArr[qi].splice(idx,0,id);
+  } else {
+    poolArr[qi].push(id);
+  }
+  render();
+}
+
+/* ═══════════════════════════════════════════════════════
+   CHECK
+═══════════════════════════════════════════════════════ */
+function isCorrect(qi){
+  const q=QS[qi];
+  const built=zoneArr[qi].map(id=>q.chunks[id]).join(' ');
+  return norm(built)===norm(q.answer);
+}
+
+function doCheck(){
+  const qi=current;
+  const q=QS[qi];
+  // Must place all chunks
+  if(zoneArr[qi].length!==q.chunks.length){
+    const dz=document.getElementById('dz');
+    if(dz){ dz.classList.add('dz-shake'); setTimeout(()=>dz.classList.remove('dz-shake'),400); }
+    return;
+  }
+  const ok=isCorrect(qi);
+  checkedArr[qi]=true;
+  correctArr[qi]=ok;
+  if(ok){ score++; launchConfetti(55); }
+  render();
+}
+
+/* ═══════════════════════════════════════════════════════
+   RETRY CURRENT QUESTION
+═══════════════════════════════════════════════════════ */
+function retryQuestion(){
+  const qi=current;
+  // If this question was previously correct, remove it from score
+  if(correctArr[qi]===true) score--;
+  checkedArr[qi]=false;
+  correctArr[qi]=null;
+  // Merge all chunks back into pool, reshuffled
+  const all=[...zoneArr[qi],...poolArr[qi]];
+  zoneArr[qi]=[];
+  poolArr[qi]=shuffle(all);
+  render();
+}
+
+/* ═══════════════════════════════════════════════════════
+   FINAL SCREEN
+═══════════════════════════════════════════════════════ */
+function showFinal(){
+  cardArea.style.display    = 'none';
+  finalScreen.style.display = 'block';
+  btnCheck.style.display    = 'none';
+  btnNext.style.display     = 'none';
+  btnBack.style.display     = 'none';
+  progLabel.textContent     = 'Complete!';
+  progCount.textContent     = `${QS.length} / ${QS.length}`;
+  progFill.style.width      = '100%';
+  launchConfetti(90);
+
+  const pct = Math.round(score/QS.length*100);
+
+  finalScreen.innerHTML = `
+    <div class="final-card">
+      <div class="final-title">🎉 Activity complete!</div>
+      <div class="final-sub">Here's how you did</div>
+      <div class="score-ring" style="--pct:${pct}">
+        <span>${score}/${QS.length}</span>
+      </div>
+      <div class="rule-summary">
+        <div class="rs rs-before">
+          <strong>One word → BEFORE noun</strong>
+          a <u>retired</u> professor<br>
+          a <u>growing</u> company<br>
+          a <u>missing</u> document<br>
+          a <u>published</u> article
+        </div>
+        <div class="rs rs-after">
+          <strong>Phrase → AFTER noun</strong>
+          the professor <u>teaching at Oxford</u><br>
+          the company <u>expanding into Asia</u><br>
+          the document <u>missing since Tuesday</u><br>
+          the article <u>written by researchers</u>
+        </div>
+      </div>
+      <div class="redo-lbl">Try again</div>
+      <div class="redo-grid">
+        <button class="btn-redo rp"  id="redo-same">↺ Redo Entire Activity</button>
+        <button class="btn-redo rnd" id="redo-rand">🔀 Practice Again (Random Order)</button>
+      </div>
+    </div>`;
+
+  finalScreen.querySelector('#redo-same').addEventListener('click',()=>{ initGame(false); render(); });
+  finalScreen.querySelector('#redo-rand').addEventListener('click',()=>{ initGame(true);  render(); });
+}
+
+/* ═══════════════════════════════════════════════════════
+   NAV EVENTS
+═══════════════════════════════════════════════════════ */
+btnBack.addEventListener('click', ()=>{
+  if(current>=QS.length){ current=QS.length-1; render(); return; }
+  if(current>0){ current--; render(); }
+});
+btnCheck.addEventListener('click', doCheck);
+btnNext.addEventListener('click',  ()=>{ current++; render(); });
+
+/* ═══════════════════════════════════════════════════════
+   BOOT
+═══════════════════════════════════════════════════════ */
+initGame(false);
+render();
+</script>
+</body>
+</html>
